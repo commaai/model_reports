@@ -14,10 +14,15 @@ jobs:
         with:
           FOLDER: list/      #directory to generate index
 
+      - name: Prepare reports for Pages
+        run: |
+          python3 -m unittest discover -s .github/scripts
+          python3 .github/scripts/prepare_pages.py list "$RUNNER_TEMP/pages" "/${GITHUB_REPOSITORY#*/}"
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3.0.1
         with:
-          path: 'list/'      # upload generated folder
+          path: ${{ runner.temp }}/pages
   
   deploy:
     if: github.ref == 'refs/heads/master'
